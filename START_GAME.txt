@@ -1,0 +1,116 @@
+╔══════════════════════════════════════════════════════════════╗
+║          🎮 TIBIS MMORPG - COMO INICIAR O JOGO 🎮           ║
+╚══════════════════════════════════════════════════════════════╝
+
+
+PASSO 1️⃣: INICIAR O SERVIDOR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+No Termux, execute:
+
+    cd ~/Tibis-mmorpg-2d
+    node termux-server.js
+
+Você verá algo assim:
+
+    🎮 TIBIS MMORPG 2D Server Started
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    📱 Termux URL:  http://localhost:8080
+    💻 PC/Network:  http://<your-ip>:8080
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+PASSO 2️⃣: ENCONTRAR SEU IP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Abra OUTRO terminal Termux ou use Ctrl+N (novo terminal)
+
+Execute:
+
+    bash ~/Tibis-mmorpg-2d/get-ip.sh
+
+Você verá:
+
+    ✅ 192.168.1.50
+
+    COPY THIS:
+    http://192.168.1.50:8080
+
+
+PASSO 3️⃣: ABRIR O JOGO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📱 NO MESMO CELULAR:
+   Abra o navegador e vá para:
+
+       http://localhost:8080
+
+💻 EM OUTRO DISPOSITIVO (PC, Tablet):
+   Abra o navegador e vá para:
+
+       http://192.168.1.50:8080
+
+   (Use o IP que você encontrou no Passo 2)
+
+
+PRONTO! 🎮 JOGO CARREGADO!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Você deve ver:
+- Mapa do jogo
+- Seu personagem no centro
+- Menu de spells
+- Monstros ao redor
+- Botões de controle
+
+
+CONTROLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⬆️⬇️⬅️➡️ ou WASD          = Mover
+Clique no inimigo          = Atacar
+Número (1-9)               = Selecionar spell
+Espaço                     = Usar spell selecionado
+I                          = Inventário
+C                          = Personagem
+M                          = Mapa
+
+
+PROBLEMAS? 🚨
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ "Não consigo conectar"
+
+   Verifique:
+   ✓ O servidor está rodando? (node termux-server.js)
+   ✓ Ambos na mesma rede WiFi?
+   ✓ Firewall está bloqueando?
+
+❌ "Página em branco"
+
+   Tente:
+   ✓ Atualizar (F5 ou swipe)
+   ✓ Usar porta diferente: PORT=8888 node termux-server.js
+   ✓ Esperar 10 segundos pra carregar
+
+❌ "Não acho o IP"
+
+   Tente:
+   ✓ ifconfig
+   ✓ hostname -I
+   ✓ bash ~/Tibis-mmorpg-2d/get-ip.sh
+
+
+DICAS 💡
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ Jogue no PC enquanto desenvolvo pelo Termux
+✨ Convide amigos na mesma rede WiFi
+✨ Use dados móveis? Compartilhe WiFi do PC
+✨ Quer porta diferente? PORT=9000 node termux-server.js
+
+═══════════════════════════════════════════════════════════════
+
+BOA SORTE, AVENTUREIRO! ⚔️🗡️
+
+═══════════════════════════════════════════════════════════════
