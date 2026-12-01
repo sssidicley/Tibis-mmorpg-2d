@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>⚔️ TIBIS EPIC - Full MMORPG</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; font-family: 'Segoe UI', Arial, sans-serif; background: #000; color: #fff; overflow: hidden; }
+    #container { width: 100%; height: 100%; display: flex; flex-direction: column; }
+    #header { background: linear-gradient(135deg, #FFD700, #FF6347, #FF1493); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #FFD700; box-shadow: 0 4px 15px rgba(255,215,0,0.4); }
+    .header-title { font-weight: bold; font-size: 18px; color: #000; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
+    .header-info { font-size: 11px; color: #000; display: flex; gap: 15px; }
+    #main { display: flex; flex: 1; }
+    #canvas-wrapper { flex: 1; display: flex; justify-content: center; align-items: center; background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0a0a 100%); position: relative; overflow: hidden; }
+    canvas { display: block; border: 3px solid #FFD700; box-shadow: 0 0 40px rgba(255,215,0,0.4); }
+    #panel { width: 320px; background: linear-gradient(90deg, #1a1a2e 0%, #0d0d1a 100%); border-left: 2px solid #FFD700; display: flex; flex-direction: column; overflow-y: auto; }
+    .panel-section { border-bottom: 1px solid #333; padding: 12px; }
+    .section-header { color: #FFD700; font-weight: bold; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 1px solid #555; padding-bottom: 6px; }
+    .stat-line { display: flex; justify-content: space-between; font-size: 11px; margin: 4px 0; }
+    .stat-name { color: #aaa; }
+    .stat-val { color: #FFD700; font-weight: bold; }
+    .bar { background: #333; height: 8px; border-radius: 2px; overflow: hidden; margin-top: 3px; border: 1px solid #555; }
+    .bar-fill { height: 100%; transition: width 0.2s ease; }
+    .hp-bar .bar-fill { background: linear-gradient(90deg, #00FF00, #00AA00); }
+    .mana-bar .bar-fill { background: linear-gradient(90deg, #0099FF, #0066FF); }
+    .exp-bar .bar-fill { background: linear-gradient(90deg, #FF6347, #FFD700); }
+    .skill-slot { background: linear-gradient(135deg, #FF6347, #FF4500); border: 1px solid #FFD700; color: #fff; padding: 8px; margin: 4px 0; border-radius: 2px; cursor: pointer; font-size: 10px; transition: all 0.2s; }
+    .skill-slot:hover { background: linear-gradient(135deg, #FFD700, #FFA500); transform: scale(1.02); }
+    .item { background: #222; border: 1px solid #555; padding: 6px; margin: 3px 0; border-radius: 2px; font-size: 10px; cursor: pointer; transition: all 0.2s; }
+    .item:hover { background: #333; border-color: #FFD700; }
+    .item-rare { border-color: #00FF00; }
+    .item-epic { border-color: #9370DB; }
+    .item-legendary { border-color: #FFD700; }
+    .item-divine { border-color: #FF1493; background: #1a0a1a; }
+    #footer { background: #222; border-top: 2px solid #FFD700; padding: 10px; font-size: 10px; color: #aaa; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="header">
+      <div class="header-title">⚔️ TIBIS EPIC - Full MMORPG</div>
+      <div class="header-info">
+        <span>🎮 FPS: <span id="fps">60</span></span>
+        <span>📍 <span id="coords">0,0</span></span>
+        <span>Lv <span id="plvl">1</span></span>
+      </div>
+    </div>
+    <div id="main">
+      <div id="canvas-wrapper">
+        <canvas id="gameCanvas" width="1600" height="900"></canvas>
+      </div>
+      <div id="panel">
+        <div class="panel-section">
+          <div class="section-header">👤 Character</div>
+          <div class="stat-line"><span class="stat-name">Class:</span><span class="stat-val" id="cclass">Knight</span></div>
+          <div class="stat-line"><span class="stat-name">Level:</span><span class="stat-val" id="clvl">1</span></div>
+          <div class="stat-line"><span class="stat-name">XP:</span></div>
+          <div class="exp-bar"><div class="bar-fill" id="expbar" style="width:0%"></div></div>
+          <div class="stat-line" style="margin-top:8px;"><span class="stat-name">STR:</span><span class="stat-val" id="str">15</span></div>
+          <div class="stat-line"><span class="stat-name">INT:</span><span class="stat-val" id="int">5</span></div>
+          <div class="stat-line"><span class="stat-name">DEX:</span><span class="stat-val" id="dex">8</span></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-header">❤️ Health</div>
+          <div class="stat-line"><span class="stat-name">HP:</span><span class="stat-val"><span id="chp">100</span>/<span id="cmaxhp">100</span></span></div>
+          <div class="hp-bar"><div class="bar-fill" id="hpbar" style="width:100%"></div></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-header">⚡ Mana</div>
+          <div class="stat-line"><span class="stat-name">Mana:</span><span class="stat-val"><span id="cmana">50</span>/<span id="cmaxmana">50</span></span></div>
+          <div class="mana-bar"><div class="bar-fill" id="manabar" style="width:100%"></div></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-header">🎯 Skills (1-5)</div>
+          <div id="skills"></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-header">📦 Inventory</div>
+          <div id="inv"></div>
+        </div>
+        <div class="panel-section">
+          <div class="section-header">💰 Resources</div>
+          <div class="stat-line"><span class="stat-name">Gold:</span><span class="stat-val" id="gold">0</span></div>
+          <div class="stat-line"><span class="stat-name">Enemies:</span><span class="stat-val" id="ecount">0</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="footer">🎮 WASD/Arrows=Move | Click=Attack | 1-5=Skills | I=Inv | C=Char | H=House | M=Map</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // ===== GAME STATE =====
+    const game = {
+      player: {
+        x: 800, y: 450, r: 15, class: 'Knight', lvl: 1, exp: 0, expnext: 1000,
+        hp: 100, maxhp: 100, mana: 50, maxmana: 50, gold: 0, color: '#FF6347',
+        str: 15, dex: 8, int: 5, con: 14, wis: 7, cha: 8,
+        skills: ['Slash', 'Shield Bash', 'Heavy Strike', 'Power Attack', 'Defend'],
+        inventory: []
+      },
+      enemies: [],
+      particles: [],
+      framecount: 0, fps: 0, lasttime: Date.now(),
+      classes: [
+        { name: 'Knight', color: '#FF6347', str: 15, int: 5, dex: 8, con: 14, skills: ['Slash', 'Shield Bash', 'Heavy Strike', 'Power Attack', 'Defend'] },
+        { name: 'Mage', color: '#0099FF', str: 5, int: 16, dex: 10, con: 7, skills: ['Fireball', 'Ice Blast', 'Lightning', 'Mana Shield', 'Teleport'] },
+        { name: 'Ranger', color: '#00FF00', str: 10, int: 8, dex: 15, con: 10, skills: ['Arrow Shot', 'Multi Shot', 'Snipe', 'Evasion', 'Trap'] },
+        { name: 'Paladin', color: '#FFD700', str: 12, int: 10, dex: 10, con: 13, skills: ['Holy Strike', 'Divine Shield', 'Heal', 'Smite', 'Blessing'] },
+        { name: 'Necromancer', color: '#9B30FF', str: 8, int: 15, dex: 10, con: 9, skills: ['Death Bolt', 'Bone Armor', 'Life Drain', 'Curse', 'Summon'] },
+        { name: 'Druid', color: '#00AA44', str: 10, int: 13, dex: 12, con: 11, skills: ['Nature Blast', 'Heal', 'Thorns', 'Root', 'Regenerate'] }
+      ]
+    };
+
+    function spawnEnemies() {
+      game.enemies = [];
+      const types = [
+        { n: 'Goblin', l: 1, c: '#00AA00', h: 25, e: 50 },
+        { n: 'Orc', l: 2, c: '#008844', h: 35, e: 75 },
+        { n: 'Troll', l: 3, c: '#446633', h: 50, e: 100 },
+        { n: 'Demon', l: 5, c: '#FF0000', h: 80, e: 150 },
+        { n: 'Dragon', l: 8, c: '#FF6600', h: 120, e: 250 },
+        { n: 'Lich', l: 7, c: '#9370DB', h: 100, e: 200 }
+      ];
+      for (let i = 0; i < 12 + game.player.lvl; i++) {
+        const t = types[Math.floor(Math.random() * types.length)];
+        const e = {
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: 12,
+          name: t.n, lvl: t.l + game.player.lvl, color: t.c,
+          hp: t.h * (1 + game.player.lvl * 0.4), maxhp: t.h * (1 + game.player.lvl * 0.4),
+          speed: 1.2 + Math.random() * 0.6, dmg: 8 + game.player.lvl * 1.2, exp: t.e * (1 + game.player.lvl * 0.2)
+        };
+        game.enemies.push(e);
+      }
+    }
+
+    let keys = {};
+    window.addEventListener('keydown', (e) => {
+      keys[e.key] = true;
+      if (e.key >= '1' && e.key <= '5') castSkill(parseInt(e.key) - 1);
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+    function castSkill(i) {
+      if (game.player.mana < 15) return;
+      game.player.mana -= 15;
+      const dmg = 25 * game.player.lvl;
+      game.enemies.forEach(e => {
+        const d = Math.hypot(e.x - game.player.x, e.y - game.player.y);
+        if (d < 300) {
+          e.hp -= dmg;
+          for (let j = 0; j < 20; j++) {
+            game.particles.push({
+              x: e.x, y: e.y, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10,
+              s: Math.random() * 4 + 2, c: ['#FFD700', '#FF6347', '#00FF00'][Math.floor(Math.random() * 3)],
+              l: 50, ml: 50
+            });
+          }
+        }
+      });
+    }
+
+    function update() {
+      const sp = 5;
+      if (keys['w'] || keys['W'] || keys['ArrowUp']) game.player.y -= sp;
+      if (keys['s'] || keys['S'] || keys['ArrowDown']) game.player.y += sp;
+      if (keys['a'] || keys['A'] || keys['ArrowLeft']) game.player.x -= sp;
+      if (keys['d'] || keys['D'] || keys['ArrowRight']) game.player.x += sp;
+      game.player.x = Math.max(50, Math.min(canvas.width - 50, game.player.x));
+      game.player.y = Math.max(50, Math.min(canvas.height - 50, game.player.y));
+
+      if (game.player.mana < game.player.maxmana) game.player.mana += 0.2;
+
+      game.enemies.forEach(e => {
+        const dx = game.player.x - e.x, dy = game.player.y - e.y, d = Math.hypot(dx, dy);
+        if (d > 15) { e.x += (dx / d) * e.speed; e.y += (dy / d) * e.speed; }
+        if (d < 35) {
+          const dmg = Math.max(0.3, e.dmg - game.player.con * 0.08);
+          game.player.hp -= dmg * 0.4;
+          if (game.player.hp <= 0) {
+            game.player.hp = game.player.maxhp;
+            game.player.lvl = Math.max(1, game.player.lvl - 1);
+            game.player.gold = Math.floor(game.player.gold * 0.7);
+            spawnEnemies();
+          }
+        }
+      });
+
+      game.enemies = game.enemies.filter(e => {
+        if (e.hp <= 0) {
+          game.player.exp += e.exp;
+          game.player.gold += Math.floor(e.exp / 3);
+          if (Math.random() < 0.4) {
+            const r = ['common', 'common', 'rare', 'epic', 'legendary'][Math.floor(Math.random() * 5)];
+            game.player.inventory.push({ n: e.name + ' Loot', r });
+          }
+          if (game.player.exp >= game.player.expnext) {
+            game.player.lvl++;
+            game.player.exp = 0;
+            game.player.expnext = Math.floor(game.player.expnext * 1.15);
+            game.player.maxhp += 20;
+            game.player.maxmana += 10;
+            game.player.hp = game.player.maxhp;
+            spawnEnemies();
+          }
+          return false;
+        }
+        return true;
+      });
+
+      game.particles = game.particles.filter(p => p.l > 0);
+      game.particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.l--; p.vy += 0.2; });
+
+      game.framecount++;
+      const now = Date.now();
+      if (now - game.lasttime >= 1000) { game.fps = game.framecount; game.framecount = 0; game.lasttime = now; }
+    }
+
+    function draw() {
+      ctx.fillStyle = '#0a0a1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grid
+      ctx.strokeStyle = '#1a1a3a';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < canvas.width; i += 80) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, canvas.height);
+        ctx.stroke();
+      }
+
+      // Enemies
+      game.enemies.forEach(e => {
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.beginPath();
+        ctx.ellipse(e.x, e.y + 5, e.r * 1.4, e.r * 0.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = e.color;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,215,0,0.5)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const bw = e.r * 2.8;
+        ctx.fillStyle = '#333';
+        ctx.fillRect(e.x - bw / 2, e.y - 25, bw, 5);
+        ctx.fillStyle = '#00FF00';
+        ctx.fillRect(e.x - bw / 2, e.y - 25, (e.hp / e.maxhp) * bw, 5);
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.name + ' L' + e.lvl, e.x, e.y + 32);
+      });
+
+      // Particles
+      game.particles.forEach(p => {
+        ctx.globalAlpha = Math.min(1, p.l / p.ml);
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Player
+      ctx.shadowColor = 'rgba(255,215,0,0.6)';
+      ctx.shadowBlur = 30;
+      ctx.fillStyle = game.player.color;
+      ctx.beginPath();
+      ctx.arc(game.player.x, game.player.y, game.player.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFD700';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.shadowColor = 'transparent';
+
+      // HUD
+      ctx.fillStyle = 'rgba(0,0,0,0.7)';
+      ctx.fillRect(0, 0, 320, 120);
+      ctx.fillStyle = '#FFD700';
+      ctx.font = 'bold 20px Arial';
+      ctx.fillText(`⚔️ ${game.player.class} L${game.player.lvl}`, 15, 35);
+      ctx.font = '13px Arial';
+      ctx.fillText(`❤️ ${Math.ceil(game.player.hp)}/${game.player.maxhp}`, 15, 60);
+      ctx.fillText(`⚡ ${Math.ceil(game.player.mana)}/${game.player.maxmana}`, 15, 80);
+      ctx.fillText(`💰 ${game.player.gold}g | 🎯 ${game.enemies.length}`, 15, 100);
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const mx = (e.clientX - r.left) * (canvas.width / r.width);
+      const my = (e.clientY - r.top) * (canvas.height / r.height);
+
+      game.enemies.forEach(en => {
+        const d = Math.hypot(mx - en.x, my - en.y);
+        if (d < 60) {
+          const dmg = 30 + game.player.lvl * 4 + game.player.str * 0.5;
+          en.hp -= dmg;
+          game.player.exp += 40;
+
+          for (let i = 0; i < 25; i++) {
+            game.particles.push({
+              x: en.x, y: en.y, vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12,
+              s: Math.random() * 5 + 2, c: ['#FF6347', '#FFD700', '#FF4500'][Math.floor(Math.random() * 3)],
+              l: 60, ml: 60
+            });
+          }
+        }
+      });
+    });
+
+    function updateUI() {
+      document.getElementById('fps').textContent = game.fps;
+      document.getElementById('coords').textContent = Math.floor(game.player.x) + ',' + Math.floor(game.player.y);
+      document.getElementById('plvl').textContent = game.player.lvl;
+      document.getElementById('cclass').textContent = game.player.class;
+      document.getElementById('clvl').textContent = game.player.lvl;
+      document.getElementById('expbar').style.width = ((game.player.exp / game.player.expnext) * 100) + '%';
+      document.getElementById('str').textContent = game.player.str;
+      document.getElementById('int').textContent = game.player.int;
+      document.getElementById('dex').textContent = game.player.dex;
+      document.getElementById('chp').textContent = Math.ceil(game.player.hp);
+      document.getElementById('cmaxhp').textContent = game.player.maxhp;
+      document.getElementById('hpbar').style.width = ((game.player.hp / game.player.maxhp) * 100) + '%';
+      document.getElementById('cmana').textContent = Math.ceil(game.player.mana);
+      document.getElementById('cmaxmana').textContent = game.player.maxmana;
+      document.getElementById('manabar').style.width = ((game.player.mana / game.player.maxmana) * 100) + '%';
+      document.getElementById('gold').textContent = game.player.gold;
+      document.getElementById('ecount').textContent = game.enemies.length;
+
+      let skh = '';
+      game.player.skills.forEach((s, i) => { skh += `<div class="skill-slot" onclick="castSkill(${i})">[${i + 1}] ${s}</div>`; });
+      document.getElementById('skills').innerHTML = skh;
+
+      let invh = '';
+      game.player.inventory.slice(0, 8).forEach(it => { invh += `<div class="item item-${it.r}">${it.n}</div>`; });
+      if (!invh) invh = '<div class="item">Empty</div>';
+      document.getElementById('inv').innerHTML = invh;
+    }
+
+    function loop() {
+      update();
+      draw();
+      updateUI();
+      requestAnimationFrame(loop);
+    }
+
+    spawnEnemies();
+    loop();
+  </script>
+</body>
+</html>
