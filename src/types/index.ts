@@ -169,12 +169,12 @@ export interface TileEffect {
   color: string;
 }
 
-export interface Map {
+export interface GameMap {
   id: string;
   name: string;
   width: number;
   height: number;
-  tiles: Map<string, Tile>;
+  tiles: Tile[];
   entities: Entity[];
   npcs: NPC[];
   portals: Portal[];

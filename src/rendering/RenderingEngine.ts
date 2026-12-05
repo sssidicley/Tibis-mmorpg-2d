@@ -1,4 +1,4 @@
-import { Map, Entity, Camera, Vec2, Tile, AuraDefinition } from "../types/index.js";
+import { GameMap, Entity, Camera, Vec2, Tile, AuraDefinition } from "../types/index.js";
 
 export interface RenderingContext {
   canvas: HTMLCanvasElement;
@@ -42,7 +42,7 @@ export class RenderingEngine {
     this.canvas.style.imageRendering = "auto";
   }
 
-  renderMap(map: Map) {
+  renderMap(map: GameMap) {
     this.clearCanvas();
     this.renderTerrainLayers(map);
     this.renderTileObjects(map);
@@ -55,21 +55,9 @@ export class RenderingEngine {
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  private renderTerrainLayers(map: Map) {
-    const startX = Math.floor(this.camera.position.x / this.tileSize);
-    const startY = Math.floor(this.camera.position.y / this.tileSize);
-    const endX = startX + Math.ceil(this.canvas.width / this.tileSize) + 1;
-    const endY = startY + Math.ceil(this.canvas.height / this.tileSize) + 1;
-
-    for (let x = startX; x < endX; x++) {
-      for (let y = startY; y < endY; y++) {
-        if (x >= 0 && x < map.width && y >= 0 && y < map.height) {
-          const tile = map.tiles.get(`${x},${y}`);
-          if (tile) {
-            this.renderTile(tile);
-          }
-        }
-      }
+  private renderTerrainLayers(map: GameMap) {
+    for (const tile of map.tiles) {
+      this.renderTile(tile);
     }
   }
 
@@ -117,8 +105,8 @@ export class RenderingEngine {
     this.ctx.strokeRect(screenX, screenY, size, size);
   }
 
-  private renderTileObjects(map: Map) {
-    for (const tile of map.tiles.values()) {
+  private renderTileObjects(map: GameMap) {
+    for (const tile of map.tiles) {
       if (tile.objects.length > 0) {
         for (const obj of tile.objects) {
           this.renderObject(tile, obj);
@@ -139,7 +127,7 @@ export class RenderingEngine {
     this.ctx.strokeRect(screenX + 4, screenY + 4, size - 8, size - 8);
   }
 
-  private renderEntities(map: Map) {
+  private renderEntities(map: GameMap) {
     for (const entity of map.entities) {
       this.renderEntity(entity);
     }

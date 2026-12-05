@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tibis MMORPG 2D</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: linear-gradient(135deg, #1a0033 0%, #330066 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .login-container {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(45deg, #0a0a0a, #1a1a2e);
+    }
+
+    .login-box {
+      width: 500px;
+      background: linear-gradient(to bottom, #2a2a3e, #1a1a2e);
+      border: 3px solid #d4af37;
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.5), inset 0 0 30px rgba(212, 175, 55, 0.1);
+      padding: 40px;
+      border-radius: 10px;
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.5), inset 0 0 30px rgba(212, 175, 55, 0.1); }
+      50% { box-shadow: 0 0 50px rgba(212, 175, 55, 0.8), inset 0 0 50px rgba(212, 175, 55, 0.2); }
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .game-title {
+      font-size: 48px;
+      color: #d4af37;
+      text-shadow: 0 0 10px #d4af37, 2px 2px 4px #000;
+      margin-bottom: 10px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    .game-subtitle {
+      color: #aaa;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .login-tabs {
+      display: flex;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #d4af37;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      color: #d4af37;
+      cursor: pointer;
+      background: rgba(0, 0, 0, 0.3);
+      border: none;
+      font-size: 14px;
+      text-transform: uppercase;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+
+    .tab.active {
+      background: rgba(212, 175, 55, 0.2);
+      border-bottom: 3px solid #d4af37;
+      margin-bottom: -2px;
+    }
+
+    .tab:hover {
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      color: #d4af37;
+      font-size: 12px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid #666;
+      color: #d4af37;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    input[type="email"]:focus,
+    select:focus {
+      border-color: #d4af37;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+      outline: none;
+    }
+
+    .class-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .class-option {
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid #666;
+      color: #d4af37;
+      cursor: pointer;
+      text-align: center;
+      border-radius: 4px;
+      transition: all 0.3s;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .class-option:hover {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .class-option.selected {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.3);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+    }
+
+    .gender-selector {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .gender-option {
+      flex: 1;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid #666;
+      color: #d4af37;
+      cursor: pointer;
+      text-align: center;
+      border-radius: 4px;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+
+    .gender-option:hover {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .gender-option.selected {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.3);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(to bottom, #d4af37, #a68f2a);
+      border: 2px solid #8b7c0a;
+      color: #000;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+      border-radius: 4px;
+      transition: all 0.3s;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: linear-gradient(to bottom, #e8c547, #c4a63b);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .character-list {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+
+    .character-item {
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid #666;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #d4af37;
+    }
+
+    .character-item:hover {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .character-info {
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .character-name {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .footer-text {
+      text-align: center;
+      color: #666;
+      font-size: 11px;
+      margin-top: 20px;
+      text-transform: uppercase;
+    }
+
+    .game-container {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      background: #000;
+    }
+
+    .game-container.active {
+      display: flex;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/index-BzagqsKO.js"></script>
+</head>
+<body>
+  <div class="login-container" id="loginContainer">
+    <div class="login-box">
+      <div class="login-header">
+        <div class="game-title">TIBIS</div>
+        <div class="game-subtitle">MMORPG 2D</div>
+      </div>
+
+      <div class="login-tabs">
+        <button class="tab active" onclick="switchTab('login')">Login</button>
+        <button class="tab" onclick="switchTab('register')">New Account</button>
+        <button class="tab" onclick="switchTab('character-select')">Characters</button>
+      </div>
+
+      <!-- Login Tab -->
+      <div id="login" class="tab-content active">
+        <div class="form-group">
+          <label>Account</label>
+          <input type="text" id="loginAccount" placeholder="Enter your account name">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password">
+        </div>
+        <button onclick="handleLogin()">Enter Game</button>
+        <div class="footer-text">© 2026 Tibis MMORPG</div>
+      </div>
+
+      <!-- Register Tab -->
+      <div id="register" class="tab-content">
+        <div class="form-group">
+          <label>Account Name</label>
+          <input type="text" id="registerAccount" placeholder="Choose account name">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="registerEmail" placeholder="Enter your email">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="registerPassword" placeholder="Choose password">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="registerConfirm" placeholder="Confirm password">
+        </div>
+        <button onclick="handleRegister()">Create Account</button>
+      </div>
+
+      <!-- Character Select Tab -->
+      <div id="character-select" class="tab-content">
+        <label>Your Characters</label>
+        <div class="character-list" id="characterList">
+          <div class="character-item">
+            <div class="character-name">Knight Warrior</div>
+            <div class="character-info">
+              <span>Level 45 - Knight</span>
+              <span>Main Island</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="handlePlayCharacter()">Play Character</button>
+        <button onclick="handleCreateCharacter()">Create New Character</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Container -->
+  <div class="game-container" id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+</body>
+</html>

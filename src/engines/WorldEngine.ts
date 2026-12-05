@@ -1,7 +1,7 @@
-import { Map, Tile, Entity, Vec2, TileObject, Portal } from "../types/index.js";
+import { GameMap, Tile, Entity, Vec2, TileObject, Portal } from "../types/index.js";
 
 export class WorldEngine {
-  private maps: Map<string, Map> = new Map();
+  private maps: Map<string, GameMap> = new Map();
   private entities: Map<string, Entity> = new Map();
   private spatialIndex: Map<string, Set<string>> = new Map();
   private static CHUNK_SIZE = 32;
