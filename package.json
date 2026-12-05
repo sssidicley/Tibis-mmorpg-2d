@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "start": "node server-prod.js",
+    "server": "npm run build && npm run start"
   },
   "dependencies": {
     "uuid": "^9.0.0"
